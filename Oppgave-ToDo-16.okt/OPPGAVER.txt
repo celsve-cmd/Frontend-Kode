@@ -1,0 +1,293 @@
+Oppgave 1 – Finn komponentene
+Del index.html i biter og skriv ned, for hver bit:
+
+Hvilke data trenger den? (props)
+Hva kan den gjøre på egen hånd?
+Hva må den si ut? (meldinger)
+Lag tabellen før du skriver kode:
+
+Komponent	Props	Meldinger ut
+addTodo	         ?	                  ?
+todoItem	     ?	                  ?
+todoList	       ?	                ?
+todoStatus	     ?	                  ?
+
+
+todoStatus skal ikke sende ut noe. Den er sluttpunktet i flyten.
+
+
+--------------------------------------------------------------------------------------------------------------
+
+
+
+Oppgave 2 – Lag meldingene
+Skriv en Message-type som en union, slik du gjorde i uke 3:
+
+export type Message =
+    | { type: "todo-added"; text: string; category: Category }
+    | { type: "todo-toggled"; id: number }
+    | { type: "todo-deleted"; id: number };
+
+export type Dispatch =
+    (message: Message) => void;
+Hvorfor er dette verdt å gjøre? Fordi todoItem ikke skal vite om det finnes et API. 
+Den skal bare si «denne ble trykket på». Da kan du bruke samme komponent i en 
+app uten API, og i en test.
+
+
+--------------------------------------------------------------------------------------------------------------
+
+
+
+Oppgave 3 – Skriv den rene update
+
+export function update(
+    state: TodoState,
+    message: Message
+): TodoState {
+    // ...
+}
+
+
+Krav: ingen await, ingen fetch, ingen document.
+
+
+Legg merke til at TodoState trenger nextId hvis du vil at id-ene skal være unike uten å 
+spørre serveren om det:
+
+
+        export type TodoState = {
+            todos: Todo[];
+            nextId: number;
+        };
+
+
+Dette er den viktigste oppgaven, og den er vanskeligere enn den ser ut. Se under.
+
+
+
+--------------------------------------------------------------------------------------------------------------
+
+
+Oppgave 3b – Test den
+------------------------
+Installer testverktøyet:
+
+npm install -D vitest
+------------------------
+
+Legg til i package.json:
+
+"test": "vitest"
+-------------------------
+
+Skriv src/update.test.ts:
+
+-------------------------
+
+import { describe, it, expect } from "vitest";
+import { update } from "./update";
+import type { TodoState } from "./types";
+
+function start(): TodoState {
+    return {
+        todos: [
+            { id: 1, text: "Kjøpe melk", done: false, category: "shopping" },
+            { id: 2, text: "Gå tur", done: true, category: "home" }
+        ],
+        nextId: 3
+    };
+}
+
+describe("update", () => {
+
+    it("toggler bare den valgte todoen", () => {
+        const next = update(start(), {
+            type: "todo-toggled",
+            id: 1
+        });
+
+        expect(next.todos[0].done).toBe(true);
+        expect(next.todos[1].done).toBe(true);
+    });
+
+    it("ikke rører originalen", () => {
+        const original = start();
+
+        update(original, {
+            type: "todo-toggled",
+            id: 1
+        });
+
+        expect(original.todos[0].done).toBe(false);
+    });
+
+    it("legger til en ny todo", () => {
+        const next = update(start(), {
+            type: "todo-added",
+            text: "Lese bok",
+            category: "home"
+        });
+
+        expect(next.todos.length).toBe(3);
+        expect(next.todos[2].text).toBe("Lese bok");
+    });
+
+});
+
+-------------------
+Kjør:
+
+npm test
+
+-------------------
+
+//Merk at start er en funksjon. Hvis du hadde laget den som en konstant på toppnivå, 
+ville alle testene delt den samme objekten — og testene ville begynt å påvirke hverandre. 
+Det er en vanlig måte å lage tester som ser greie ut, men ikke betyr noe, på.
+
+--------------------
+Merk den andre testen. ikke rører originalen ville ikke vært mulig å skrive hvis update 
+hadde mutert state.
+
+Og her er verdt å gjøre selv: bytt update til den muterende varianten en gang, og kjør testene.
+---------------------
+
+case "todo-toggled": {
+    const todo = state.todos.find(
+        t => t.id === message.id
+    );
+
+    if (todo) todo.done = !todo.done;
+
+    return state;
+}
+-----------------------------------------
+
+Test nummer to blir rød. Det er hele poenget med immutability — ikke at noen sier det, men at en test beviser det.
+
+Dette er også testen fra oppgave 4. Kom tilbake til den.
+
+
+
+--------------------------------------------------------------------------------------------------------------
+
+
+
+Oppgave 4 – Her er det som er vanskelig
+I uke 3 var update ren fordi appen bare hadde data i minnet:
+
+todoState = update(todoState, message);
+Nå har vi et API. Og da er det ikke lenger bare ett steg:
+
+trykk
+  ↓
+await kallet til API-et      ← asynkron
+  ↓
+update(state, message)       ← ren
+  ↓
+render()
+
+Spørsmålet er: hvor går await hen?
+
+----------------------------
+
+Prøv den naive løsningen først:
+
+export const dispatch: Dispatch = async message => {
+    await callApi(message);
+
+    todoState = update(todoState, message);
+
+    render();
+};
+
+----------------------------
+
+Denne gir ingen TypeScript-feil. Det er verdt å merke seg, for det er litt av et problem. 
+Den ser helt vanlig ut, og den virker i nettleseren.
+
+Men det er to ting som går galt, og ingen av dem gir en feilmelding.
+
+Feil 1 — kalleren får ikke ventet. Dispatch er typet som (message) => void. 
+Når du skriver async message => { … }, så gir funksjonen tilbake et Promise — men typen sier void. 
+TypeScript lar det slippe forbi, fordi en funksjon som bevisst ikke returnerer noe er lov. 
+Men det betyr at koden som kaller dispatch ikke kan vente på den:
+
+--------------------
+dispatch({ type: "todo-added", text: "a" });
+
+todoState.todos.length;   // 0 — oppdateringen har ikke skjedd ennå
+---------------------
+
+Skriver du en test som bare kaller dispatch og sjekker tilstanden etterpå, får du 0. 
+Og testen feiler av en grunn som har ingenting med testen å gjøre.
+
+Feil 2 — feil forsvinner. Når dispatch er async, blir et throw et rejected Promise. 
+Ingenting håndterer det, og feilen dukker opp et annet sted, eller ingen sted:
+
+---------------------------------
+Uncaught (in promise) API error
+---------------------------------
+i konsollen, langt fra koden som faktisk feilet.
+
+
+
+
+Den bedre løsningen er å skille dem, og si det i typen:
+----------------------------------------------------------------------
+async function callApi(message: Message): Promise<boolean> {
+    // gjør kallet, returner true/false
+}
+
+export const dispatch: Dispatch = message => {
+    void (async () => {
+        const ok = await callApi(message);
+
+        if (!ok) return;
+
+        todoState = update(todoState, message);
+
+        render();
+    })();
+};
+----------------------------------------------------------------------
+
+Nå er update fortsatt ren og fortsatt ventet. Den venter bare ikke selv — 
+det er dispatch som gjør det.
+
+Og void foran den indre async-funksjonen er ikke tilfeldig. Det sier til både deg og TypeScript: 
+jeg vet at dette er et Promise, og det er med vilje at ingen håndterer resultatet her.
+
+Dette er ikke en teknisk detalj. Dette er hele poenget med rene funksjoner: 
+du vil ha den delen som er verdt å teste, adskilt fra den delen som gjør I/O.
+
+Prøv den naive løsningen først. Skriv den, se at den virker i nettleseren, og se så hva den gjør 
+med testbarheten. Da forstår du hvorfor den andre er bedre. bedre.
+
+
+--------------------------------------------------------------------------------------------------------------
+
+
+Oppgave 5 – Behold det funksjonelle laget
+Pass på: update, visibleTodos og countDone skal fortsatt være rene funksjoner, og 
+pipe skal fortsatt være der.
+
+Refaktoreringen handler om UI-struktur. Ikke bytt ut funksjonene du brukte hele uka.
+
+Særlig denne:
+--------------------------------------------------
+const visibleTodos = (list: Todo[]): Todo[] =>
+    pipe(
+        filterCategory === "all"
+            ? identity
+            : isInCategory(filterCategory),
+
+        showDone ? identity : isNotDone,
+
+        byText
+    )(list);
+--------------------------------------------------
+
+Den skal overleve inn i komponentverdenen. Den er allerede en komponent — den har input, 
+den har output, og den har et navn.

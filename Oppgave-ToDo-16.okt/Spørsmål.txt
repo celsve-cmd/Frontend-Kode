@@ -1,0 +1,33 @@
+Spørsmål:
+
+Om asynkronitet
+
+Hva skjedde i render() i det øyeblikket vi la inn await loadTodos()?
+Hvorfor ville Promise.all ikke hjulpet oss noe sted i denne appen?
+Hva skjer med resten av funksjonen når et Promise blir rejected og vi 
+ikke har try / catch?
+
+
+
+Om currying og partial application
+
+Hva er forskjellen på filter vi skrev og den innebygde Array.prototype.filter?
+Hva er forskjellen på currying og partial application? Gi et eksempel fra main.ts 
+på hver.
+Hvorfor lager vi isDone utenfor render() i stedet for inne i den?
+Hva gjør [...todos] i sortBy, og hva hadde skjedd uten?
+
+
+
+Om pipe og compose
+
+Hva er det eneste pipe gjør?
+Hvorfor brukte vi compose til statuslinjen og ikke pipe?
+Hva er forskjellen på pipe og compose, i én setning?
+
+
+
+Om appen
+
+Vi brukte identity i pipeline-en. Hva ville skjedd uten den?
+Hvor i koden ligger den eneste feilhåndteringen, og hvorfor er det greit?

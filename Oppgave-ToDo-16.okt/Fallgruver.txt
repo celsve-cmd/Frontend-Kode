@@ -1,0 +1,25 @@
+Vite og TypeScript
+Å glemme "server" i include og "types": ["node"] i tsconfig.json. Da skriker 
+TypeScript i server.ts om process.
+Å bare starte én av de to dev-serverne, og feilsøke CORS når det egentlig 
+mangler en server.
+Å kjøre npm run build mens begge dev-serverne kjører.
+
+
+Async
+Å skrive loadTodos() uten await og få en tom liste i stedet for en feil.
+Å bruke Promise.all på kall som er avhengige av hverandre.
+Å tro at await gjør koden tregere fordi den «venter».
+
+
+Currying
+Å skrive filter(predicate, array) og så prøve å bruke den i pipe.
+Å glemme at prop i filterWhere trenger prop<Todo, "category">.
+Å skrive isInCategory(filterCategory)(todos) inne i en løkke i stedet for å definere 
+filteret på ett sted.
+
+
+Pipeline
+Å blande pipe og compose i samme uttrykk.
+Å definere visibleTodos før filterCategory og showDone er deklarert.
+Å telle visible i stedet for todos i statuslinjen.
