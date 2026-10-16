@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="nb">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 2rem auto;
+            max-width: 34rem;
+            line-height: 1.5;
+        }
+
+        form {
+            display: flex;
+            gap: .5rem;
+            margin-bottom: 1rem;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            font: inherit;
+            padding: .4rem .6rem;
+        }
+
+        select,
+        button {
+            font: inherit;
+            padding: .4rem .6rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .4rem 0;
+            border-bottom: 1px solid #e4e4e7;
+        }
+
+        li.done span.text {
+            text-decoration: line-through;
+            color: #71717a;
+        }
+
+        .category {
+            font-size: .75rem;
+            border: 1px solid #d4d4d8;
+            border-radius: 999px;
+            padding: 0 .5rem;
+            margin-left: auto;
+        }
+
+        #status {
+            font-size: .85rem;
+            color: #52525b;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Todo</h1>
+
+    <form id="newTodoForm">
+        <input type="text" id="text" placeholder="Hva skal gjøres?">
+        <select id="category">
+            <option value="home">Hjem</option>
+            <option value="work">Jobb</option>
+            <option value="shopping">Shopping</option>
+        </select>
+        <button type="submit">Legg til</button>
+    </form>
+
+    <div class="filters">
+        <label>
+            Kategori:
+            <select id="filterCategory">
+                <option value="all">Alle</option>
+                <option value="home">Hjem</option>
+                <option value="work">Jobb</option>
+                <option value="shopping">Shopping</option>
+            </select>
+        </label>
+
+        <label>
+            <input type="checkbox" id="showDone">
+            Vis ferdige
+        </label>
+    </div>
+
+    <p id="status"></p>
+
+    <ul id="todos"></ul>
+
+    <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>
