@@ -3,9 +3,9 @@
 //TILSTAND
 
 import {
+  getTodos,
   createTodo,
   deleteTodo,
-  getTodos,
   toggleTodo
 } from "./api";
 
@@ -140,6 +140,16 @@ function render(): void {
         .querySelector<HTMLParagraphElement>("#status")!
         .textContent = progressLine(todos);
 }
+
+async function loadTodos(): Promise<void> {
+    const data = await getTodos();
+
+    todos = data;
+
+    render();
+}
+
+await loadTodos();
 
 
 //LEGGE TIL

@@ -39,7 +39,15 @@ const delay = (ms: number) =>
         setTimeout(resolve, ms)
     );
 
-    //GET
+//GET
+/*app.get("/api", async (request, response) => {
+    await delay(300);
+
+    response.json("Hei fra API-et!");
+
+    //http://localhost:3000/api
+});*/
+
 app.get("/api/todos", async (request, response) => {
     await delay(300);
 
