@@ -14,7 +14,7 @@ export type Todo = {
 // Funksjonstyper – slik vi lærte på onsdag og torsdag
 /* NB! Mapper og Func er egentlig det samme, 
 men vi har valgt å bruke to forskjellige navn for å gjøre 
-det tydeligere hva slags funksjon det er snakk om.*/ 
+det tydeligere hva slags funksjon det er snakk om.*/
 
 export type Predicate<T> = (value: T) => boolean;
 
